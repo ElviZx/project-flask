@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Autenticación Flask</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .app-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            min-height: 600px;
+            display: flex;
+        }
+        
+        .welcome-section {
+            flex: 1;
+            background: linear-gradient(135deg, #4a6fc0 0%, #2c3e6d 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .welcome-section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-section p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .features {
+            margin-top: 30px;
+        }
+        
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .feature-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .form-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .form-container {
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a6fc0;
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #4a6fc0;
+            outline: none;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            background: #4a6fc0;
+            color: white;
+            padding: 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            background: #3b5aa6;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .form-footer p {
+            color: #666;
+        }
+        
+        .form-footer a {
+            color: #4a6fc0;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+        
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .dashboard {
+            width: 100%;
+        }
+        
+        .dashboard-header {
+            background: #4a6fc0;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .dashboard-content {
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .user-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+        
+        .user-info h3 {
+            color: #4a6fc0;
+            margin-bottom: 15px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-item h4 {
+            color: #4a6fc0;
+            margin-bottom: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 900px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .welcome-section {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Página de Login -->
+        <div id="login-page" class="app-container">
+            <div class="welcome-section">
+                <h2>Bienvenido al Sistema</h2>
+                <p>Sistema de autenticación seguro desarrollado con Flask y MySQL.</p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">🔒</div>
+                        <div>Autenticación segura</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🚀</div>
+                        <div>Alto rendimiento</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">💾</div>
+                        <div>Base de datos MySQL</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <div class="form-container">
+                    <h2 class="form-title">Iniciar Sesión</h2>
+                    
+                    <div id="login-alert" class="alert alert-error hidden">
+                        Credenciales incorrectas. Inténtalo de nuevo.
+                    </div>
+                    
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="email">Correo Electrónico</label>
+                            <input type="email" id="email" placeholder="Tu correo electrónico" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Contraseña</label>
+                            <input type="password" id="password" placeholder="Tu contraseña" required>
+                        </div>
+                        <button type="submit" class="btn">Iniciar Sesión</button>
+                    </form>
+                    
+                    <div class="form-footer">
+                        <p>¿No tienes una cuenta? <a href="#" id="show-register">Regístrate aquí</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Página de Registro -->
+        <div id="register-page" class="app-container hidden">
+            <div class="welcome-section">
+                <h2>Crear una Cuenta</h2>
+                <p>Únete a nuestra plataforma y disfruta de todos los beneficios.</p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">👤</div>
+                        <div>Gestión de perfil</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🔐</div>
+                        <div>Datos protegidos</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">⭐</div>
+                        <div>Acceso prioritario</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <div class="form-container">
+                    <h2 class="form-title">Registrarse</h2>
+                    
+                    <div id="register-alert" class="alert alert-error hidden">
+                        Error al crear la cuenta. Inténtalo de nuevo.
+                    </div>
+                    
+                    <div id="register-success" class="alert alert-success hidden">
+                        ¡Cuenta creada exitosamente! Ahora puedes iniciar sesión.
+                    </div>
+                    
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="name">Nombre Completo</label>
+                            <input type="text" id="name" placeholder="Tu nombre completo" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-email">Correo Electrónico</label>
+                            <input type="email" id="new-email" placeholder="Tu correo electrónico" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-password">Contraseña</label>
+                            <input type="password" id="new-password" placeholder="Crea una contraseña segura" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-password">Confirmar Contraseña</label>
+                            <input type="password" id="confirm-password" placeholder="Repite tu contraseña" required>
+                        </div>
+                        <button type="submit" class="btn">Crear Cuenta</button>
+                    </form>
+                    
+                    <div class="form-footer">
+                        <p>¿Ya tienes una cuenta? <a href="#" id="show-login">Inicia sesión aquí</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard (Página Protegida) -->
+        <div id="dashboard-page" class="hidden">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h2>Panel de Control</h2>
+                    <button id="logout-btn" class="btn btn-secondary">Cerrar Sesión</button>
+                </div>
+                
+                <div class="dashboard-content">
+                    <div class="user-info">
+                        <h3>Bienvenido, <span id="user-name">Usuario</span></h3>
+                        <p>Has iniciado sesión correctamente en el sistema.</p>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <h4>Base de Datos</h4>
+                            <p>MySQL correctamente configurado</p>
+                        </div>
+                        <div class="info-item">
+                            <h4>Flask</h4>
+                            <p>Framework funcionando</p>
+                        </div>
+                        <div class="info-item">
+                            <h4>Autenticación</h4>
+                            <p>Sistema de login activo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const loginPage = document.getElementById('login-page');
+        const registerPage = document.getElementById('register-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loginAlert = document.getElementById('login-alert');
+        const registerAlert = document.getElementById('register-alert');
+        const registerSuccess = document.getElementById('register-success');
+        const userNameSpan = document.getElementById('user-name');
+
+        // Mostrar página de registro
+        showRegisterLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            loginPage.classList.add('hidden');
+            registerPage.classList.remove('hidden');
+            dashboardPage.classList.add('hidden');
+            resetAlerts();
+        });
+
+        // Mostrar página de login
+        showLoginLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            loginPage.classList.remove('hidden');
+            registerPage.classList.add('hidden');
+            dashboardPage.classList.add('hidden');
+            resetAlerts();
+        });
+
+        // Envío del formulario de login
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Simular autenticación (en una app real, esto se conectaría con Flask)
+            if (email && password) {
+                // Simular una respuesta exitosa
+                simulateLogin(email);
+            } else {
+                showAlert(loginAlert);
+            }
+        });
+
+        // Envío del formulario de registro
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('new-email').value;
+            const password = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                showAlert(registerAlert);
+                return;
+            }
+            
+            // Simular registro exitoso
+            if (name && email && password) {
+                hideAlert(registerAlert);
+                showAlert(registerSuccess);
+                
+                // Limpiar formulario
+                registerForm.reset();
+                
+                // Mostrar página de login después de 2 segundos
+                setTimeout(() => {
+                    showLoginLink.click();
+                }, 2000);
+            } else {
+                showAlert(registerAlert);
+            }
+        });
+
+        // Cerrar sesión
+        logoutBtn.addEventListener('click', function() {
+            // Simular cierre de sesión
+            loginPage.classList.remove('hidden');
+            registerPage.classList.add('hidden');
+            dashboardPage.classList.add('hidden');
+            loginForm.reset();
+        });
+
+        // Función para simular inicio de sesión exitoso
+        function simulateLogin(email) {
+            // Obtener el nombre del email (parte antes del @)
+            const name = email.split('@')[0];
+            userNameSpan.textContent = name;
+            
+            // Mostrar dashboard
+            loginPage.classList.add('hidden');
+            registerPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+        }
+
+        // Funciones auxiliares para alertas
+        function showAlert(alertElement) {
+            alertElement.classList.remove('hidden');
+        }
+        
+        function hideAlert(alertElement) {
+            alertElement.classList.add('hidden');
+        }
+        
+        function resetAlerts() {
+            hideAlert(loginAlert);
+            hideAlert(registerAlert);
+            hideAlert(registerSuccess);
+        }
+    </script>
+</body>
+</html>
